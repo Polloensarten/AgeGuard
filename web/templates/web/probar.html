@@ -1,0 +1,106 @@
+{% extends "web/base.html" %}
+{% block titulo %}Verifica tu edad{% endblock %}
+{% block contenido %}
+  <h1>Verifica tu edad</h1>
+  <p>Este sitio es solo para mayores de 18 años. Usaremos tu cámara para estimar tu edad. No te identificamos.</p>
+
+  <div class="caja verde">
+    <ul>
+      <li>La imagen no se guarda</li>
+      <li>No se almacenan datos biométricos</li>
+      <li>Tarda unos segundos</li>
+    </ul>
+  </div>
+
+  <div class="camara">
+    <video id="video" autoplay playsinline muted></video>
+    <svg width="200" height="270" viewBox="0 0 200 270" aria-hidden="true">
+      <ellipse cx="100" cy="135" rx="84" ry="115" fill="none" stroke="#5DCAA5" stroke-width="3" stroke-dasharray="10 8"/>
+    </svg>
+  </div>
+  <canvas id="canvas" hidden></canvas>
+
+  <label class="casilla">
+    <input type="checkbox" id="acepto">
+    Acepto el uso de mi cámara para verificar mi edad y el 
+    <a href="{% url 'privacidad' %}" target="_blank">Aviso de Privacidad</a>
+
+  </label>
+
+  <div id="resultado" class="caja verde" aria-live="polite" hidden></div>
+
+  <div class="espacio"></div>
+  <button class="btn" id="btnCamara" disabled>Abrir cámara</button>
+  <button class="btn sec" id="btnAnalizar" disabled>Analizar</button>
+
+  <div class="caja ambar">Prototipo con fines educativos. La imagen no se guarda.</div>
+
+  <script>
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const acepto = document.getElementById("acepto");
+    const btnCamara = document.getElementById("btnCamara");
+    const btnAnalizar = document.getElementById("btnAnalizar");
+    const resultado = document.getElementById("resultado");
+    let stream = null;
+
+    function mostrar(texto, tipo) {
+      resultado.hidden = false;
+      resultado.className = "caja " + (tipo || "verde");
+      resultado.textContent = texto;
+    }
+
+    acepto.addEventListener("change", () => { btnCamara.disabled = !acepto.checked; });
+
+    btnCamara.addEventListener("click", async () => {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false });
+        video.srcObject = stream;
+        btnAnalizar.disabled = false;
+        mostrar("Cámara lista. Pulsa Analizar.");
+      } catch (e) {
+        mostrar("No se pudo abrir la cámara. Revisa los permisos del navegador.", "rojo");
+      }
+    });
+
+    function detenerCamara() {
+      if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
+      video.srcObject = null;
+      btnAnalizar.disabled = true;
+    }
+
+    btnAnalizar.addEventListener("click", () => {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext("2d").drawImage(video, 0, 0);
+      btnAnalizar.disabled = true;
+      mostrar("Analizando...");
+
+      canvas.toBlob(async (blob) => {
+        const datos = new FormData();
+        datos.append("archivo", blob, "captura.jpg");
+        try {
+          const r = await fetch("{% url 'predict' %}", { method: "POST", body: datos });
+          const json = await r.json();
+          if (!r.ok) {
+            mostrar("Error: " + (json.error || r.status), "rojo");
+            btnAnalizar.disabled = false;
+            return;
+          }
+          const pct = Math.round(json.confianza * 100);
+          if (json.destino) {
+            mostrar(json.clase + " (" + pct + " %). Continuando...");
+            detenerCamara();
+            setTimeout(() => { window.location.href = json.destino; }, 1200);
+          } else {
+            mostrar("No se pudo determinar con seguridad (" + json.clase + ", " + pct + " %). Intenta de nuevo con mejor luz.", "ambar");
+            btnAnalizar.disabled = false;
+          }
+        } catch (e) {
+          mostrar("No se pudo conectar con el servidor.", "rojo");
+          btnAnalizar.disabled = false;
+        }
+      }, "image/jpeg", 0.9);
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "web/base.html" %}
+{% block titulo %}Aviso de Privacidad{% endblock %}
+{% block contenido %}
+  <h1>Aviso de Privacidad</h1>
+  <p><strong>Responsable:</strong> Santiago Mogollán Cuevas / Universidad Cuautemoch</p>
+  <p><strong>Finalidad:</strong> Este sistema captura una imagen en tiempo real únicamente para estimar la edad y decidir el acceso. La imagen <strong>no se almacena</strong>; solo se procesa en memoria.</p>
+  
+  <h2>Derechos ARCO</h2>
+  <p>Puedes ejercer tus derechos escribiendo a <a href="mailto:AS2024-0045@ucuauhtemoc.edu.mx
+">AS2024-0045@ucuauhtemoc.edu.mx
+</a>.</p>
+  
+  <h2>Fin educativo</h2>
+  <p>Este proyecto tiene fines exclusivamente académicos.</p>
+    <div class="espacio"></div>
+<a href="{% url 'probar' %}" class="btn">Volver a la verificación</a>
+{% endblock %}

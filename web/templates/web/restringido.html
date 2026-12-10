@@ -1,0 +1,11 @@
+{% extends "web/base.html" %}
+{% block titulo %}Acceso restringido{% endblock %}
+{% block contenido %}
+  <div class="espacio"></div>
+  <div class="centro" style="font-size:64px;color:var(--rojo)" aria-hidden="true">⛔</div>
+  <h1 class="centro">Acceso restringido</h1>
+  <p class="centro">No pudimos confirmar que seas mayor de 18 años, por eso este contenido no está disponible.</p>
+  <div class="caja ambar centro">Podrás volver a intentarlo más tarde</div>
+  <div class="espacio"></div>
+  <a class="btn sec" href="{% url 'probar' %}">Volver a intentar</a>
+{% endblock %}
