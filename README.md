@@ -1,3 +1,3 @@
 # AgeGuard
 Aplicación que detecte la cara de un adulto en paginas +18(AgeGuard)
-Esto funciona una vez prendiendo el servidor con el comando "python manage.py runserver", una vez que prenda copiamos la direccion de la pagina y podemos navegar en el login y en el panel.
+Esto funciona una vez prendiendo el servidor con el comando "python manage.py runserver", una vez que prenda copiamos la dirección de la pagina y la pegamos, una vez pegada nos aparecerá la verificación de edad y tenemos que aceptar los términos y condiciones para poder entrar, una vez que aceptamos abrimos la camara y dejamos que nos escane la cara y vea si somos adultos o niños y una vez que detecta que somos adultos entramos al login y accedemos con nuestro usuario y podemos acceder a la pagina, en cambio si te detecta como menor tendrás que repetir.
